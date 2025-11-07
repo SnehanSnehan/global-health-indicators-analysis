@@ -1,0 +1,222 @@
+---
+title: "Global Health Indicators Analysis"
+author: "Snehan"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    code_folding: hide
+    toc: true
+    toc_float: true
+    theme: cosmo
+---
+
+## Introduction {.tabset}
+
+### Background
+
+This report analyzes global health indicators from the World Bank dataset, covering 145 countries across six regions from 1999 to 2022. The analysis focuses on understanding the relationships between health expenditure, life expectancy, and mortality rates.
+
+**Research Questions:**
+
+1. How does health expenditure relate to life expectancy across countries?
+2. Which regions have the highest child mortality rates?
+3. How has life expectancy improved globally from 2000 to 2019?
+4. What is the relationship between maternal mortality and health spending?
+
+**Data Source:** World Bank Global Health Indicators Dataset (Kaggle)
+
+The dataset includes key variables:
+
+- Life expectancy at birth (years)
+- Health expenditure (% of GDP)
+- Infant and under-5 mortality rates
+- Maternal mortality rates
+- HIV prevalence
+
+### Data Overview
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE, fig.width = 10, fig.height = 6)
+```
+```{r load-packages}
+# Load required packages
+library(tidyverse)
+library(readr)
+library(knitr)
+```
+```{r load-data}
+# Load the dataset
+health_data <- read_csv("world_health_data.csv")
+
+# Display basic information
+cat("Dataset dimensions:", nrow(health_data), "rows and", ncol(health_data), "columns\n")
+cat("Years covered:", min(health_data$year, na.rm = TRUE), "to", max(health_data$year, na.rm = TRUE))
+```
+
+## Data Preparation
+```{r data-cleaning}
+# Create clean 2019 dataset with regional classification
+health_2019 <- health_data %>% 
+  filter(year == 2019, 
+         !is.na(life_expect),
+         !is.na(health_exp),
+         !is.na(infant_mortality)) %>%
+  select(country, country_code, life_expect, health_exp, 
+         infant_mortality, maternal_mortality, under_5_mortality, prev_hiv) %>%
+  mutate(region = case_when(
+    country_code %in% c("USA", "CAN", "MEX") ~ "North America",
+    country_code %in% c("BRA", "ARG", "CHL", "COL", "PER", "VEN", "ECU", "BOL", "PRY", "URY") ~ "South America",
+    country_code %in% c("GBR", "FRA", "DEU", "ITA", "ESP", "POL", "ROU", "NLD", "BEL", "GRC", "PRT", "CZE", "HUN", "SWE", "AUT", "BGR", "DNK", "FIN", "SVK", "NOR", "IRL", "HRV", "SVN", "LTU", "LVA", "EST", "LUX", "MLT", "ISL", "CHE") ~ "Europe",
+    country_code %in% c("CHN", "IND", "IDN", "PAK", "BGD", "JPN", "PHL", "VNM", "TUR", "IRN", "THA", "MMR", "KOR", "AFG", "IRQ", "SAU", "UZB", "MYS", "NPL", "YEM", "PRK", "LKA", "KHM", "JOR", "AZE", "TJK", "ISR", "LAO", "SGP", "TKM", "KGZ", "SYR", "PSE", "OMN", "LBN", "KWT", "GEO", "ARM", "MNG", "QAT", "BHR", "TLS", "BRN", "BTN", "MDV") ~ "Asia",
+    country_code %in% c("NGA", "ETH", "EGY", "COD", "ZAF", "TZA", "KEN", "UGA", "DZA", "SDN", "MAR", "AGO", "GHA", "MOZ", "MDG", "CMR", "CIV", "NER", "BFA", "MLI", "MWI", "ZMB", "SOM", "SEN", "TCD", "ZWE", "GIN", "RWA", "BEN", "TUN", "BDI", "SSD", "TGO", "SLE", "LBY", "LBR", "MRT", "CAF", "ERI", "GAB", "BWA", "GMB", "NAM", "LSO", "GNQ", "MUS", "SWZ", "DJI", "COM", "CPV", "SYC") ~ "Africa",
+    country_code %in% c("AUS", "PNG", "NZL", "FJI", "SLB", "VUT", "NCL", "PYF", "WSM", "KIR", "TON", "FSM", "PLW", "MHL", "TUV") ~ "Oceania",
+    TRUE ~ "Other"
+  )) %>%
+  filter(region != "Other")
+
+# Prepare trend data
+health_trend <- health_data %>%
+  filter(year %in% c(2000, 2005, 2010, 2015, 2019),
+         !is.na(life_expect)) %>%
+  mutate(region = case_when(
+    country_code %in% c("USA", "CAN", "MEX") ~ "North America",
+    country_code %in% c("BRA", "ARG", "CHL", "COL", "PER", "VEN", "ECU", "BOL", "PRY", "URY") ~ "South America",
+    country_code %in% c("GBR", "FRA", "DEU", "ITA", "ESP", "POL", "ROU", "NLD", "BEL", "GRC", "PRT", "CZE", "HUN", "SWE", "AUT", "BGR", "DNK", "FIN", "SVK", "NOR", "IRL", "HRV", "SVN", "LTU", "LVA", "EST", "LUX", "MLT", "ISL", "CHE") ~ "Europe",
+    country_code %in% c("CHN", "IND", "IDN", "PAK", "BGD", "JPN", "PHL", "VNM", "TUR", "IRN", "THA", "MMR", "KOR", "AFG", "IRQ", "SAU", "UZB", "MYS", "NPL", "YEM", "PRK", "LKA", "KHM", "JOR", "AZE", "TJK", "ISR", "LAO", "SGP", "TKM", "KGZ", "SYR", "PSE", "OMN", "LBN", "KWT", "GEO", "ARM", "MNG", "QAT", "BHR", "TLS", "BRN", "BTN", "MDV") ~ "Asia",
+    country_code %in% c("NGA", "ETH", "EGY", "COD", "ZAF", "TZA", "KEN", "UGA", "DZA", "SDN", "MAR", "AGO", "GHA", "MOZ", "MDG", "CMR", "CIV", "NER", "BFA", "MLI", "MWI", "ZMB", "SOM", "SEN", "TCD", "ZWE", "GIN", "RWA", "BEN", "TUN", "BDI", "SSD", "TGO", "SLE", "LBY", "LBR", "MRT", "CAF", "ERI", "GAB", "BWA", "GMB", "NAM", "LSO", "GNQ", "MUS", "SWZ", "DJI", "COM", "CPV", "SYC") ~ "Africa",
+    country_code %in% c("AUS", "PNG", "NZL", "FJI", "SLB", "VUT", "NCL", "PYF", "WSM", "KIR", "TON", "FSM", "PLW", "MHL", "TUV") ~ "Oceania",
+    TRUE ~ "Other"
+  )) %>%
+  filter(region != "Other") %>%
+  group_by(year, region) %>%
+  summarise(avg_life_expect = mean(life_expect, na.rm = TRUE), .groups = "drop")
+
+cat("Clean dataset contains", nrow(health_2019), "countries across", n_distinct(health_2019$region), "regions.")
+```
+
+The data preparation involved:
+
+- Filtering to 2019 data with complete health indicators
+- Classifying countries into 6 geographic regions
+- Removing regional aggregates to focus on individual countries
+- Creating a time-series dataset for trend analysis (2000-2019)
+
+## Analysis
+
+### Plot 1: Health Expenditure and Life Expectancy
+```{r plot1, fig.cap="Figure 1: Relationship between health spending and life expectancy across countries in 2019"}
+ggplot(health_2019, aes(x = health_exp, y = life_expect)) +
+  geom_point(color = "steelblue", size = 3, alpha = 0.6) +
+  geom_smooth(method = "lm", se = TRUE, color = "red", linetype = "dashed") +
+  labs(
+    title = "Relationship Between Health Spending and Life Expectancy (2019)",
+    x = "Health Expenditure (% of GDP)",
+    y = "Life Expectancy (years)",
+    caption = "Source: World Bank Global Health Indicators"
+  ) +
+  theme_minimal() +
+  theme(plot.title = element_text(face = "bold", size = 14))
+```
+
+**Key Insights:** This scatter plot reveals a positive correlation between health expenditure and life expectancy. Countries investing more of their GDP in healthcare tend to have higher life expectancy. However, the relationship shows diminishing returns - beyond approximately 8-10% of GDP, additional spending yields smaller improvements in life expectancy. This suggests that while adequate health funding is crucial, other factors like healthcare efficiency, lifestyle, and social determinants also play important roles.
+
+### Plot 2: Regional Disparities in Child Mortality
+```{r plot2, fig.cap="Figure 2: Distribution of under-5 mortality rates by region in 2019"}
+ggplot(health_2019, aes(x = reorder(region, under_5_mortality, median), 
+                        y = under_5_mortality, fill = region)) +
+  geom_boxplot(alpha = 0.7, outlier.color = "red", outlier.size = 2) +
+  coord_flip() +
+  labs(
+    title = "Under-5 Mortality Rates by Region (2019)",
+    subtitle = "Deaths per 1,000 live births",
+    x = "Region",
+    y = "Under-5 Mortality Rate",
+    caption = "Source: World Bank Global Health Indicators"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(face = "bold", size = 14),
+    plot.subtitle = element_text(size = 11)
+  ) +
+  scale_fill_brewer(palette = "Set2")
+```
+
+**Key Insights:** Africa faces the most severe child mortality crisis, with median rates significantly higher than all other regions. The wide distribution (shown by the box height) indicates substantial variation within African countries, suggesting unequal access to healthcare and resources. Europe, North America, and Oceania show consistently low child mortality with minimal variation. The outliers (red dots) represent countries performing unusually poorly or well compared to their regional peers, highlighting opportunities to learn from best practices.
+
+### Plot 3: Progress Over Two Decades
+```{r plot3, fig.cap="Figure 3: Trends in average life expectancy by region from 2000 to 2019"}
+ggplot(health_trend, aes(x = year, y = avg_life_expect, color = region, group = region)) +
+  geom_line(size = 1.2) +
+  geom_point(size = 3) +
+  labs(
+    title = "Life Expectancy Trends by Region (2000-2019)",
+    subtitle = "Average life expectancy at birth in years",
+    x = "Year",
+    y = "Life Expectancy (years)",
+    color = "Region",
+    caption = "Source: World Bank Global Health Indicators"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 14),
+    plot.subtitle = element_text(size = 11),
+    legend.position = "right"
+  ) +
+  scale_color_brewer(palette = "Set1") +
+  scale_x_continuous(breaks = c(2000, 2005, 2010, 2015, 2019))
+```
+
+**Key Insights:** All regions show improvement in life expectancy over the past two decades, demonstrating global progress in healthcare. Africa shows the steepest improvement curve, gaining approximately 10 years in life expectancy - a remarkable achievement likely driven by improved access to treatments for HIV/AIDS, malaria, and maternal health interventions. Asia also shows strong gains. Despite improvements, significant gaps persist - Europe maintains a ~20-year advantage over Africa. The steady upward trajectories suggest sustained global health investments are paying dividends.
+
+### Plot 4: Maternal Health and Healthcare Investment
+```{r plot4, fig.cap="Figure 4: Relationship between health expenditure and maternal mortality across regions in 2019"}
+ggplot(health_2019, aes(x = health_exp, y = maternal_mortality, color = region)) +
+  geom_point(size = 3, alpha = 0.7) +
+  geom_smooth(method = "lm", se = FALSE, color = "black", linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    title = "Maternal Mortality vs Health Expenditure by Region (2019)",
+    subtitle = "Higher health spending is associated with lower maternal deaths",
+    x = "Health Expenditure (% of GDP)",
+    y = "Maternal Mortality (per 100,000 births, log scale)",
+    color = "Region",
+    caption = "Source: World Bank Global Health Indicators"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(face = "bold", size = 14),
+    plot.subtitle = element_text(size = 10),
+    legend.position = "right"
+  ) +
+  scale_color_brewer(palette = "Set1")
+```
+
+**Key Insights:** This plot demonstrates a strong inverse relationship between health spending and maternal mortality (note the log scale due to large variation). African countries cluster in the high-mortality, low-spending quadrant, while European and North American countries show the opposite pattern. The negative trend line confirms that increased healthcare investment correlates with safer childbirth outcomes. However, outliers suggest that spending alone doesn't guarantee results - quality of care, skilled birth attendance, and emergency obstetric services are critical factors.
+
+## Conclusion
+
+This analysis of global health indicators reveals several critical findings:
+
+1. **Healthcare Investment Matters**: Countries that allocate more resources to healthcare see tangible benefits in life expectancy and reduced mortality rates, though returns diminish at higher spending levels.
+
+2. **Regional Inequalities Persist**: Despite global progress, Africa continues to face disproportionate health challenges with child mortality rates 5-10 times higher than developed regions and maternal mortality rates exceeding 500 per 100,000 births in some countries.
+
+3. **Progress is Possible**: The remarkable 10-year gain in African life expectancy from 2000-2019 demonstrates that targeted interventions can achieve substantial improvements even in resource-constrained settings.
+
+4. **Beyond Spending**: While financial investment is necessary, the variation within regions suggests that healthcare delivery efficiency, governance, education, and social determinants equally influence health outcomes.
+
+**Policy Implications**: These findings support continued investment in global health initiatives, particularly in sub-Saharan Africa. Successful strategies should combine increased funding with improvements in healthcare infrastructure, workforce training, and addressing social determinants of health.
+
+## Responsibility Statement
+
+**I, Snehan, had primary responsibility for:**
+
+- Dataset selection and acquisition
+- Data cleaning and preparation
+- Statistical analysis and visualization creation
+- Report writing and interpretation of findings
+- R Markdown document development
+
+---
+
+*Report generated on `r Sys.Date()`*
