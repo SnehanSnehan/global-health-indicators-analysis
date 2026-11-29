@@ -1683,8 +1683,9 @@ cat(&quot;Clean dataset contains&quot;, nrow(health_2019), &quot;countries acros
 and infant mortality available</li>
 <li>Classifying countries into 6 geographic regions</li>
 <li>Removing regional and income aggregates, along with 38 countries and
-territories that are not on any of the six region lists in the code (for
-example Russia, Ukraine, Serbia, Cuba and Guatemala)</li>
+territories that pass the 2019 filter but are not on any of the six
+region lists in the code (for example Russia, Ukraine, Serbia, Cuba and
+Guatemala)</li>
 <li>Creating a time-series dataset for trend analysis (2000, 2005, 2010,
 2015 and 2019)</li>
 </ul>
@@ -1716,10 +1717,9 @@ between health expenditure (% of GDP) and life expectancy that is
 positive but weak (r = 0.29; Spearman 0.42; 145 countries, 2019). Among
 the 21 countries spending 10% of GDP or more there is no further gain:
 within this group higher spending does not go with higher life
-expectancy (r = -0.54, n = 21), and its median life expectancy (81.4
-years) matches that of the countries spending 8-10% of GDP. Four of the
-21 (Afghanistan, Lesotho, the Marshall Islands and Tuvalu) have a life
-expectancy below 66 years.</p>
+expectancy (r = -0.54, n = 21). Four of the 21 (Afghanistan, Lesotho,
+the Marshall Islands and Tuvalu) have a life expectancy below 66
+years.</p>
 </div>
 <div id="plot-2-regional-disparities-in-child-mortality" class="section level3">
 <h3>Plot 2: Regional Disparities in Child Mortality</h3>
@@ -1750,14 +1750,12 @@ Figure 2: Distribution of under-5 mortality rates by region in 2019
 <p><strong>Key Insights:</strong> Africa has the highest under-5
 mortality, with a median (55.6 per 1,000) much higher than in any other
 region: about 9x North America’s (6.5) and about 15x Europe’s (3.8).
-North America has only 3 countries here and Oceania 12. The wide box and
-range for Africa (14.1 to 122.2 per 1,000) show substantial variation
-between African countries. Europe is low with little variation (2.3 to
-6.8), and North America’s three countries are also low, while Oceania
-has the second-highest median (21.4) and a wide range (3.8 to 59.7). The
-outliers (red dots) are countries with unusually high rates compared
-with others in their region; they appear in Europe, Asia and
-Oceania.</p>
+North America has only 3 countries here and Oceania 12. Under-5
+mortality in African countries ranges from 14.1 to 122.2 per 1,000.
+Europe ranges from 2.3 to 6.8, while Oceania has the second-highest
+median (21.4) and a range of 3.8 to 59.7. The outliers (red dots) are
+countries more than 1.5 times the interquartile range above their
+region’s upper quartile; they appear in Europe, Asia and Oceania.</p>
 </div>
 <div id="plot-3-progress-over-two-decades" class="section level3">
 <h3>Plot 3: Progress Over Two Decades</h3>
@@ -1825,13 +1823,14 @@ across regions in 2019
 <p><strong>Key Insights:</strong> This plot shows a moderate negative
 relationship between health spending (% of GDP) and maternal mortality
 (Spearman -0.44, 143 countries; note the log scale due to large
-variation). In Africa, 29 of the 49 countries have below-median spending
-and above-median maternal mortality, while 28 of the 30 European
-countries and 2 of the 3 North American countries have above-median
-spending and below-median mortality. The downward trend line shows that
-higher spending is associated with lower maternal mortality, but the
-scatter is wide: 15 African countries combine above-median spending with
-above-median mortality.</p>
+variation). Taking the medians of the 143 countries with maternal
+mortality data (5.87% of GDP; 58 deaths per 100,000 births), 29 of the
+49 African countries have spending below the median and mortality above
+it, while 28 of the 30 European countries and 2 of the 3 North American
+countries have spending above the median and mortality below it. The
+downward trend line shows that higher spending is associated with lower
+maternal mortality, but 14 African countries have both spending and
+mortality above these medians.</p>
 </div>
 </div>
 <div id="conclusion" class="section level2">
@@ -1843,20 +1842,22 @@ expenditure (% of GDP) and life expectancy have a relationship that is
 positive but weak (r = 0.29; Spearman 0.42; 145 countries, 2019).
 Spending has a moderate negative relationship with maternal mortality
 (Spearman -0.44, 143 countries). Among the 21 countries spending 10% of
-GDP or more, there is no further gain in life expectancy (r =
+GDP or more, there is no further gain in life expectancy: within that
+group, higher spending does not go with higher life expectancy (r =
 -0.54).</p></li>
 <li><p><strong>Regional Inequalities Persist</strong>: Africa’s median
 under-5 mortality (55.6 per 1,000) is about 9x North America’s (6.5) and
 about 15x Europe’s (3.8); North America has only 3 countries here and
-Oceania 12. Maternal mortality exceeds 500 per 100,000 births in 11
-countries, 10 of them in Africa.</p></li>
+Oceania 12. Maternal mortality exceeds 500 per 100,000 births in 11 of
+the 143 countries with 2019 maternal mortality data, 10 of them in
+Africa.</p></li>
 <li><p><strong>Progress Since 2000</strong>: Average life expectancy in
 Africa rose by about 9 years between 2000 and 2019 (54.7 to 63.9), the
 largest gain of any region, and the gap to Europe narrowed from about 21
 to about 17 years.</p></li>
-<li><p><strong>Variation Within Regions</strong>: Outcomes differ widely
-within regions as well as between them; for example, under-5 mortality
-in Africa ranges from 14.1 to 122.2 per 1,000. This analysis does not
+<li><p><strong>Variation Within Regions</strong>: Outcomes differ within
+regions as well as between them; for example, under-5 mortality in
+Africa ranges from 14.1 to 122.2 per 1,000. This analysis does not
 examine what explains these differences.</p></li>
 </ol>
 <p><strong>Scope</strong>: These are associations between countries in a

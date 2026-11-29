@@ -66,7 +66,7 @@ global-health-indicators-analysis/
 
 Steps performed:
 - ✅ Filtered to 2019 records with life expectancy, health expenditure and infant mortality available
-- ✅ Excluded aggregates, and 38 countries and territories not on the code's six region lists
+- ✅ Excluded aggregates, and 38 countries and territories that pass the 2019 filter but are not on the code's six region lists
 - ✅ Created regional groupings for comparative analysis
 - ✅ Extracted temporal trends from multi-year data
 
@@ -77,7 +77,7 @@ Steps performed:
 ### 1️⃣ **Health Spending vs Life Expectancy**
 Scatterplot showing the relationship between health expenditure (% of GDP) and longevity across countries.  
 - Positive but weak (r = 0.29; Spearman 0.42; 145 countries, 2019)
-- No further gain among countries spending 10% of GDP or more (r = -0.54; n = 21)
+- No further gain among countries spending 10% of GDP or more: within that group, higher spending does not go with higher life expectancy (r = -0.54; n = 21)
 
 📁 `plot1_health_spending_vs_life_expectancy.png`
 
